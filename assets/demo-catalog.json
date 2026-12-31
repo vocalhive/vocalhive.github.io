@@ -301,6 +301,19 @@
       "spanish_section": false,
       "bilingual": false,
       "label": "Melissa Cuevas singing as Leon"
+    },
+    {
+      "id": "23",
+      "filename": "23-taki-taki_2m40-3m21.mp3",
+      "title": "Taki Taki",
+      "original_artist": "Selena Gomez",
+      "language": "Spanish & English",
+      "category": "Spanish",
+      "timestamps": "2:40–3:21",
+      "duration_sec": 41,
+      "spanish_section": true,
+      "bilingual": true,
+      "label": "Melissa Cuevas singing as Selena Gomez"
     }
   ],
   "unlabeled_clip": {

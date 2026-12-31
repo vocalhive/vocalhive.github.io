@@ -67,6 +67,7 @@
     { id: "03", section: "spanish", tags: ["spanish", "bilingual"] },
     { id: "04", section: "spanish", tags: ["spanish", "bilingual"] },
     { id: "14", section: "spanish", tags: ["spanish", "bilingual"] },
+    { id: "23", section: "spanish", tags: ["spanish", "bilingual"] },
     { id: "19", section: "power", tags: ["power"] },
     { id: "18", section: "power", tags: ["power"] },
     { id: "01", section: "power", tags: ["power"] },
@@ -765,8 +766,8 @@
           if (!clip) return null;
           return Object.assign({}, clip, { section: entry.section, tags: entry.tags.slice() });
         }).filter(Boolean);
-        if (state.clips.length !== 20) {
-          console.warn("Expected 20 demo clips, found", state.clips.length);
+        if (state.clips.length !== 21) {
+          console.warn("Expected 21 demo clips, found", state.clips.length);
         }
         renderFilterCounts();
         renderFeatured();
