@@ -314,6 +314,45 @@
       "spanish_section": true,
       "bilingual": true,
       "label": "Melissa Cuevas singing as Selena Gomez"
+    },
+    {
+      "id": "24",
+      "filename": "24-free-me-chorus.mp3",
+      "title": "Free Me",
+      "original_artist": "Sia",
+      "language": "English",
+      "category": "Power Ballad / Anthems",
+      "timestamps": "Chorus",
+      "duration_sec": 80,
+      "spanish_section": false,
+      "bilingual": false,
+      "label": "Melissa Cuevas singing as Sia"
+    },
+    {
+      "id": "25",
+      "filename": "25-creep-bridge.mp3",
+      "title": "Creep",
+      "original_artist": "Radiohead",
+      "language": "English",
+      "category": "Power Ballad / Anthems",
+      "timestamps": "Bridge",
+      "duration_sec": 24,
+      "spanish_section": false,
+      "bilingual": false,
+      "label": "Melissa Cuevas singing as Radiohead"
+    },
+    {
+      "id": "26",
+      "filename": "26-aint-it-fun-chorus.mp3",
+      "title": "Ain't It Fun",
+      "original_artist": "Paramore",
+      "language": "English",
+      "category": "Pop / Dance",
+      "timestamps": "Chorus",
+      "duration_sec": 35,
+      "spanish_section": false,
+      "bilingual": false,
+      "label": "Melissa Cuevas singing as Paramore"
     }
   ],
   "unlabeled_clip": {

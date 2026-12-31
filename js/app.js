@@ -97,6 +97,7 @@
     { id: "04", section: "spanish", tags: ["spanish", "bilingual"] },
     { id: "14", section: "spanish", tags: ["spanish", "bilingual"] },
     { id: "23", section: "spanish", tags: ["spanish", "bilingual"] },
+    { id: "24", section: "power", tags: ["power"] },
     { id: "19", section: "power", tags: ["power"] },
     { id: "18", section: "power", tags: ["power"] },
     { id: "01", section: "power", tags: ["power"] },
@@ -104,11 +105,13 @@
     { id: "08", section: "power", tags: ["power"] },
     { id: "09", section: "power", tags: ["power"] },
     { id: "10", section: "power", tags: ["power"] },
+    { id: "25", section: "power", tags: ["power"] },
     { id: "05", section: "pop", tags: ["pop"] },
     { id: "13", section: "pop", tags: ["pop"] },
     { id: "21", section: "pop", tags: ["pop", "power"] },
     { id: "17", section: "pop", tags: ["pop"] },
     { id: "22", section: "pop", tags: ["pop"] },
+    { id: "26", section: "pop", tags: ["pop"] },
     { id: "15", section: "dance", tags: ["dance"] },
     { id: "20", section: "dance", tags: ["dance"] },
   ];
@@ -804,7 +807,7 @@
           return Object.assign({}, clip, { section: entry.section, tags: entry.tags.slice() });
         }).filter(Boolean);
         if (state.clips.length !== 21) {
-          console.warn("Expected 21 demo clips, found", state.clips.length);
+          console.warn("Expected 24 demo clips, found", state.clips.length);
         }
         renderFilterCounts();
         renderFeatured();
