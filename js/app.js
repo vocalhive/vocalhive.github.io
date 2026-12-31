@@ -164,9 +164,15 @@
   }
 
   function clipsForFilter(filter) {
-    return state.clips.filter(function (clip) {
+    const matches = state.clips.filter(function (clip) {
       return matchesFilter(clip, filter);
     });
+    if (filter === "all") return matches;
+    return matches.filter(function (clip) {
+      return clip.section === filter;
+    }).concat(matches.filter(function (clip) {
+      return clip.section !== filter;
+    }));
   }
 
   function thumbFor(clip) {
