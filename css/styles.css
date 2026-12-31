@@ -230,19 +230,23 @@ textarea {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 22px 18px 18px;
+  padding: 8px 16px 8px;
   background: #141618;
   border-left: 1px solid rgba(196, 160, 86, 0.28);
 }
 
 .hero-demos-head {
-  margin-bottom: 10px;
+  margin-bottom: 4px;
+}
+
+.hero-demos .eyebrow {
+  margin-bottom: 4px;
 }
 
 .hero-demos h2 {
   margin: 0;
   font-family: var(--serif);
-  font-size: 2rem;
+  font-size: 1.45rem;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -254,16 +258,16 @@ textarea {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 6px;
+  gap: 3px;
 }
 
 .hero-demo-row {
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 36px;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) 32px;
+  gap: 8px;
   align-items: center;
-  padding: 8px 8px 8px 10px;
+  padding: 3px 7px 3px 9px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(255, 255, 255, 0.03);
   color: inherit;
@@ -297,7 +301,7 @@ textarea {
 
 .hero-demo-artist {
   font-family: var(--serif);
-  font-size: 1.18rem;
+  font-size: 1.02rem;
   font-weight: 700;
   line-height: 1.05;
   color: #fffaf3;
@@ -305,13 +309,13 @@ textarea {
 
 .hero-demo-title {
   color: #c5c8cc;
-  font-size: 0.78rem;
-  line-height: 1.25;
+  font-size: 0.74rem;
+  line-height: 1.2;
 }
 
 .hero-demo-toggle {
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -337,7 +341,7 @@ textarea {
 }
 
 .hero-demos-more {
-  margin-top: 12px;
+  margin-top: 6px;
   color: var(--gold-soft);
   text-decoration: none;
   text-transform: uppercase;
@@ -1276,15 +1280,15 @@ a.video-thumb .video-thumb-play {
   }
 
   .hero-demos {
-    padding: 16px 16px 20px;
+    padding: 14px 16px 18px;
   }
 
   .hero-demos h2 {
-    font-size: 1.7rem;
+    font-size: 1.55rem;
   }
 
   .hero-demo-artist {
-    font-size: 1.12rem;
+    font-size: 1.02rem;
   }
 
   .hero-highlights {
