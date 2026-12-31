@@ -80,7 +80,6 @@
     { id: "17", section: "pop", tags: ["pop"] },
     { id: "22", section: "pop", tags: ["pop"] },
     { id: "15", section: "dance", tags: ["dance"] },
-    { id: "16", section: "dance", tags: ["dance"] },
     { id: "20", section: "dance", tags: ["dance"] },
   ];
 
@@ -766,8 +765,8 @@
           if (!clip) return null;
           return Object.assign({}, clip, { section: entry.section, tags: entry.tags.slice() });
         }).filter(Boolean);
-        if (state.clips.length !== 21) {
-          console.warn("Expected 21 demo clips, found", state.clips.length);
+        if (state.clips.length !== 20) {
+          console.warn("Expected 20 demo clips, found", state.clips.length);
         }
         renderFilterCounts();
         renderFeatured();
