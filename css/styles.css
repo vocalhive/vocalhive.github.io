@@ -821,8 +821,16 @@ textarea {
 
 .video-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
+}
+
+.video-card.is-featured {
+  grid-column: 1 / -1;
+}
+
+.video-card.is-featured h3 {
+  font-size: 1.8rem;
 }
 
 .video-card {
@@ -1226,7 +1234,10 @@ a.video-thumb .video-thumb-play {
 }
 
 @media (max-width: 980px) {
-  .demo-grid,
+  .demo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .video-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1337,6 +1348,10 @@ a.video-thumb .video-thumb-play {
   .demo-grid,
   .video-grid {
     grid-template-columns: 1fr;
+  }
+
+  .video-card.is-featured {
+    grid-column: auto;
   }
 
   .demo-card h3 {

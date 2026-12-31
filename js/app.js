@@ -2,6 +2,35 @@
   const FEATURED_IDS = ["02", "03", "04", "19", "01", "11"];
   const VIDEOS = [
     {
+      id: "JKb6rkLMBPs",
+      title: "Free Me",
+      artist: "Sia",
+      kind: "Cover",
+      credit: "Sia cover",
+      featured: true,
+    },
+    {
+      id: "MrM_u9oFQWE",
+      title: "I Get To Decide",
+      artist: "Melissa Cuevas",
+      kind: "Original",
+      credit: "Official music video. Melissa's original song, produced with Dave Zimmerman at Noisebox Studios (2020)",
+    },
+    {
+      id: "3gQkrXmwFHg",
+      title: "If the World Was Ending",
+      artist: "JP Saxe ft. Julia Michaels",
+      kind: "Cover",
+      credit: "JP Saxe ft. Julia Michaels cover",
+    },
+    {
+      id: "3waSEq7kpu0",
+      title: "Dust My Shoulders Off",
+      artist: "Jane Zhang",
+      kind: "Cover",
+      credit: "Jane Zhang cover",
+    },
+    {
       id: "S6yW5MITlwc",
       title: "Ain't It Fun",
       artist: "Paramore",
@@ -307,10 +336,18 @@
     return "https://www.youtube.com/watch?v=" + encodeURIComponent(video.id);
   }
 
+  function videoCredit(video) {
+    return video.credit || video.artist + " · " + video.kind;
+  }
+
+  function videoLabel(video) {
+    return video.title + ", " + videoCredit(video);
+  }
+
   function renderVideos() {
     els.videos.innerHTML = VIDEOS.map(function (video) {
       const watchUrl = videoWatchUrl(video);
-      const label = video.artist + " — " + video.title + " (" + video.kind + ")";
+      const label = videoLabel(video);
       const media = video.embeddable === false
         ? '<a class="video-thumb" href="' + watchUrl + '" target="_blank" rel="noopener noreferrer">' +
             '<img src="https://i.ytimg.com/vi/' + encodeURIComponent(video.id) + '/hqdefault.jpg" alt="' + escapeHtml(label) + '" />' +
@@ -321,11 +358,11 @@
             '<span class="video-thumb-play" aria-hidden="true"></span>' +
           "</button>";
       return (
-        '<article class="video-card">' +
+        '<article class="video-card' + (video.featured ? " is-featured" : "") + '">' +
           '<div class="video-frame">' + media + "</div>" +
           '<div class="video-card-body">' +
             "<h3>" + escapeHtml(video.title) + "</h3>" +
-            "<p>" + escapeHtml(video.artist) + " · " + escapeHtml(video.kind) + "</p>" +
+            "<p>" + escapeHtml(videoCredit(video)) + "</p>" +
             '<a class="text-link" href="' + watchUrl + '" target="_blank" rel="noopener noreferrer">Watch on YouTube</a>' +
           "</div>" +
         "</article>"
@@ -339,8 +376,8 @@
     const video = VIDEOS.find(function (item) { return item.id === id; });
     if (!id || !frame || !video) return;
     frame.innerHTML =
-      '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '" title="' +
-      escapeHtml(video.artist + " — " + video.title + " (" + video.kind + ")") +
+      '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1" title="' +
+      escapeHtml(videoLabel(video)) +
       '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
   }
 
