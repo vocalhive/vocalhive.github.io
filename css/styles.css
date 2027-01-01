@@ -504,7 +504,7 @@ textarea {
 }
 
 .bio-section {
-  padding-bottom: 40px;
+  padding-bottom: 18px;
 }
 
 .demo-grid {
@@ -940,17 +940,14 @@ a.video-thumb .video-thumb-play {
 }
 
 .studio-band {
-  margin: 0;
-  background: var(--charcoal-deep);
-  overflow: hidden;
+  width: min(520px, calc(100% - 48px));
+  margin: 0 auto 18px;
+  background: transparent;
 }
 
 .studio-band img {
   width: 100%;
   height: auto;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  object-position: 56% 0%;
 }
 
 .contact-main {
@@ -1265,11 +1262,9 @@ a.video-thumb .video-thumb-play {
     object-position: 58% 28%;
   }
 
-  .studio-band img {
-    height: auto;
-    aspect-ratio: 3 / 2;
-    object-fit: contain;
-    object-position: center top;
+  .studio-band {
+    width: min(280px, calc(100% - 72px));
+    margin-bottom: 14px;
   }
 
   .hero-intro {
