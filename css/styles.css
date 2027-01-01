@@ -499,12 +499,9 @@ textarea {
 }
 
 .demos-section,
+.bio-section,
 .contact-section {
   padding-bottom: 56px;
-}
-
-.bio-section {
-  padding-bottom: 18px;
 }
 
 .demo-grid {
@@ -928,7 +925,8 @@ a.video-thumb .video-thumb-play {
 }
 
 .bio-photo img,
-.contact-photo img {
+.contact-photo img,
+.press-strip img {
   width: 100%;
   height: auto;
   object-fit: cover;
@@ -937,17 +935,6 @@ a.video-thumb .video-thumb-play {
 .bio-photo,
 .contact-photo {
   margin: 0;
-}
-
-.studio-band {
-  width: min(520px, calc(100% - 48px));
-  margin: 0 auto 18px;
-  background: transparent;
-}
-
-.studio-band img {
-  width: 100%;
-  height: auto;
 }
 
 .contact-main {
@@ -1014,6 +1001,15 @@ a.video-thumb .video-thumb-play {
 
 .credit-list span {
   color: var(--muted);
+}
+
+.press-strip {
+  margin-top: 42px;
+}
+
+.press-strip figure {
+  margin: 0;
+  max-width: 420px;
 }
 
 .contact-form {
@@ -1260,11 +1256,6 @@ a.video-thumb .video-thumb-play {
 
   .hero-photo {
     object-position: 58% 28%;
-  }
-
-  .studio-band {
-    width: min(280px, calc(100% - 72px));
-    margin-bottom: 14px;
   }
 
   .hero-intro {
