@@ -115,6 +115,7 @@
     { id: "27", section: "pop", tags: ["pop"] },
     { id: "15", section: "dance", tags: ["dance"] },
     { id: "20", section: "dance", tags: ["dance"] },
+    { id: "28", section: "dance", tags: ["dance"] },
   ];
 
   const audio = new Audio();
@@ -815,7 +816,7 @@
           return Object.assign({}, clip, { section: entry.section, tags: entry.tags.slice() });
         }).filter(Boolean);
         if (state.clips.length !== 21) {
-          console.warn("Expected 25 demo clips, found", state.clips.length);
+          console.warn("Expected 26 demo clips, found", state.clips.length);
         }
         renderFilterCounts();
         renderFeatured();
