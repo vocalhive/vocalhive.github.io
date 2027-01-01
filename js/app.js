@@ -208,6 +208,85 @@
     }) || null;
   }
 
+  function nowPlayingArtwork() {
+    return [
+      {
+        src: new URL("./assets/photos/now-playing-512.jpg", document.baseURI).href,
+        sizes: "512x512",
+        type: "image/jpeg",
+      },
+      {
+        src: new URL("./assets/photos/now-playing-1024.jpg", document.baseURI).href,
+        sizes: "1024x1024",
+        type: "image/jpeg",
+      },
+    ];
+  }
+
+  function setMediaSessionMetadata(title) {
+    if (!("mediaSession" in navigator) || typeof MediaMetadata === "undefined") return;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: title,
+      artist: "Melissa Cuevas",
+      album: "Melissa Cuevas Demos",
+      artwork: nowPlayingArtwork(),
+    });
+  }
+
+  function setMediaSessionPlayback(playing) {
+    if (!("mediaSession" in navigator)) return;
+    navigator.mediaSession.playbackState = playing ? "playing" : "paused";
+  }
+
+  function playAdjacentClip(step) {
+    if (!state.clips.length) return;
+    pauseNarration();
+    const index = state.clips.findIndex(function (clip) {
+      return clip.id === state.currentId;
+    });
+    const nextIndex = index < 0
+      ? (step > 0 ? 0 : state.clips.length - 1)
+      : (index + step + state.clips.length) % state.clips.length;
+    const next = state.clips[nextIndex];
+    if (state.currentId !== next.id) {
+      audio.pause();
+      state.currentId = next.id;
+      audio.src = clipSrc(next);
+    }
+    setMediaSessionMetadata(displayTitle(next));
+    audio.play().catch(function (error) {
+      console.error("Unable to play demo", next.filename, error);
+    });
+    syncUi();
+  }
+
+  function setupMediaSession() {
+    if (!("mediaSession" in navigator)) return;
+    navigator.mediaSession.setActionHandler("play", function () {
+      if (!els.narrationModal.hidden && narrationState.player) {
+        narrationState.player.play().catch(function () {});
+        return;
+      }
+      if (!state.currentId) return;
+      audio.play().catch(function (error) {
+        console.error("Unable to play demo", error);
+      });
+    });
+    navigator.mediaSession.setActionHandler("pause", function () {
+      if (narrationState.playing) {
+        pauseNarration();
+        return;
+      }
+      audio.pause();
+    });
+    navigator.mediaSession.setActionHandler("previoustrack", function () {
+      playAdjacentClip(-1);
+    });
+    navigator.mediaSession.setActionHandler("nexttrack", function () {
+      playAdjacentClip(1);
+    });
+  }
+
   function displayTitle(clip) {
     const sameTitle = state.clips.filter(function (item) {
       return item.title === clip.title;
@@ -499,6 +578,7 @@
     if (narrationState.player) {
       narrationState.player.pause().catch(function () {});
     }
+    if (!state.currentId || audio.paused) setMediaSessionPlayback(false);
     syncNarrationCard();
   }
 
@@ -527,11 +607,14 @@
     });
     player.on("pause", function () {
       narrationState.playing = false;
+      setMediaSessionPlayback(false);
       syncNarrationCard();
     });
     player.on("play", function () {
       narrationState.playing = true;
       audio.pause();
+      setMediaSessionMetadata("Estela 67: El Monumento a la Migración");
+      setMediaSessionPlayback(true);
       syncUi();
     });
     player.on("ended", function () {
@@ -586,6 +669,7 @@
 
     if (state.currentId === id) {
       if (audio.paused) {
+        setMediaSessionMetadata(displayTitle(clip));
         audio.play().catch(function (error) {
           console.error("Unable to play demo", clip.filename, error);
         });
@@ -599,6 +683,7 @@
     audio.pause();
     state.currentId = id;
     audio.src = clipSrc(clip);
+    setMediaSessionMetadata(displayTitle(clip));
     audio.play().catch(function (error) {
       console.error("Unable to play demo", clip.filename, error);
     });
@@ -788,8 +873,16 @@
 
   function setupAudio() {
     audio.addEventListener("timeupdate", syncUi);
-    audio.addEventListener("play", syncUi);
-    audio.addEventListener("pause", syncUi);
+    audio.addEventListener("play", function () {
+      const clip = currentClip();
+      if (clip) setMediaSessionMetadata(displayTitle(clip));
+      setMediaSessionPlayback(true);
+      syncUi();
+    });
+    audio.addEventListener("pause", function () {
+      if (!narrationState.playing) setMediaSessionPlayback(false);
+      syncUi();
+    });
     audio.addEventListener("ended", function () {
       audio.currentTime = 0;
       syncUi();
@@ -839,6 +932,7 @@
   setupContactEmail();
   setupForm();
   setupAudio();
+  setupMediaSession();
   renderVideos();
   loadCatalog().catch(function (error) {
     console.error(error);
