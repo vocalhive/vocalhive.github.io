@@ -925,8 +925,7 @@ a.video-thumb .video-thumb-play {
 }
 
 .bio-photo img,
-.contact-photo img,
-.press-strip img {
+.contact-photo img {
   width: 100%;
   height: auto;
   object-fit: cover;
@@ -1001,15 +1000,6 @@ a.video-thumb .video-thumb-play {
 
 .credit-list span {
   color: var(--muted);
-}
-
-.press-strip {
-  margin-top: 42px;
-}
-
-.press-strip figure {
-  margin: 0;
-  max-width: 420px;
 }
 
 .contact-form {
