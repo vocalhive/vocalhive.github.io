@@ -499,9 +499,12 @@ textarea {
 }
 
 .demos-section,
-.bio-section,
 .contact-section {
   padding-bottom: 56px;
+}
+
+.bio-section {
+  padding-bottom: 40px;
 }
 
 .demo-grid {
@@ -936,6 +939,20 @@ a.video-thumb .video-thumb-play {
   margin: 0;
 }
 
+.studio-band {
+  margin: 0;
+  background: var(--charcoal-deep);
+  overflow: hidden;
+}
+
+.studio-band img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: 56% 0%;
+}
+
 .contact-main {
   display: grid;
   gap: 22px;
@@ -1246,6 +1263,13 @@ a.video-thumb .video-thumb-play {
 
   .hero-photo {
     object-position: 58% 28%;
+  }
+
+  .studio-band img {
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: contain;
+    object-position: center top;
   }
 
   .hero-intro {
