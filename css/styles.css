@@ -258,16 +258,16 @@ textarea {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 3px;
+  gap: 2px;
 }
 
 .hero-demo-row {
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 32px;
+  grid-template-columns: minmax(0, 1fr) 28px;
   gap: 8px;
   align-items: center;
-  padding: 3px 7px 3px 9px;
+  padding: 2px 7px 2px 9px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(255, 255, 255, 0.03);
   color: inherit;
@@ -301,7 +301,7 @@ textarea {
 
 .hero-demo-artist {
   font-family: var(--serif);
-  font-size: 1.02rem;
+  font-size: 0.98rem;
   font-weight: 700;
   line-height: 1.05;
   color: #fffaf3;
@@ -314,8 +314,8 @@ textarea {
 }
 
 .hero-demo-toggle {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -1299,7 +1299,7 @@ a.video-thumb .video-thumb-play {
   }
 
   .hero-demo-artist {
-    font-size: 1.02rem;
+    font-size: 0.98rem;
   }
 
   .hero-highlights {
