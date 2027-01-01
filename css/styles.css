@@ -499,9 +499,12 @@ textarea {
 }
 
 .demos-section,
-.bio-section,
 .contact-section {
   padding-bottom: 56px;
+}
+
+.bio-section {
+  padding-bottom: 36px;
 }
 
 .demo-grid {
@@ -934,6 +937,22 @@ a.video-thumb .video-thumb-play {
 .bio-photo,
 .contact-photo {
   margin: 0;
+}
+
+@media (min-width: 981px) {
+  .bio-layout {
+    align-items: stretch;
+  }
+
+  .bio-photo {
+    min-height: 0;
+  }
+
+  .bio-photo img {
+    height: 100%;
+    object-fit: cover;
+    object-position: 78% 12%;
+  }
 }
 
 .contact-main {
