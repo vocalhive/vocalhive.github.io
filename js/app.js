@@ -198,7 +198,8 @@
 
   function clipSrc(clip) {
     const src = "./assets/clips/" + clip.filename;
-    return clip.id === "26" ? src + "?v=2" : src;
+    if (clip.id === "26" || clip.id === "27") return src + "?v=2";
+    return src;
   }
 
   function currentClip() {
