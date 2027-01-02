@@ -29,6 +29,8 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 8px);
+  scroll-padding-bottom: calc(var(--player-h) + 16px);
 }
 
 body {
@@ -263,16 +265,19 @@ textarea {
 
 .hero-demo-row {
   width: 100%;
+  min-height: 44px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 28px;
+  grid-template-columns: minmax(0, 1fr) 44px;
   gap: 8px;
   align-items: center;
-  padding: 2px 7px 2px 9px;
+  padding: 2px 4px 2px 9px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(255, 255, 255, 0.03);
   color: inherit;
   text-align: left;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .hero-demo-row:hover,
@@ -284,6 +289,11 @@ textarea {
 .hero-demo-row.is-playing {
   border-color: var(--gold);
   background: rgba(156, 29, 50, 0.28);
+}
+
+.hero-demo-row:active,
+.hero-demo-row.is-pressed {
+  background: rgba(196, 160, 86, 0.18);
 }
 
 .hero-demo-copy {
@@ -314,18 +324,39 @@ textarea {
 }
 
 .hero-demo-toggle {
-  width: 28px;
-  height: 28px;
+  position: relative;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--crimson);
+  background: transparent;
   color: #fff8f2;
+  pointer-events: none;
+}
+
+.hero-demo-toggle::before {
+  content: "";
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--crimson);
 }
 
 .hero-demo-row.is-playing .hero-demo-toggle {
-  background: var(--gold);
   color: #1b1d20;
+}
+
+.hero-demo-row.is-playing .hero-demo-toggle::before {
+  background: var(--gold);
+}
+
+.hero-demo-toggle .icon-play,
+.hero-demo-toggle .icon-pause {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
 }
 
 .hero-demo-toggle .icon-play {
@@ -522,6 +553,14 @@ textarea {
   flex-direction: column;
   gap: 8px;
   min-height: 100%;
+  cursor: pointer;
+  touch-action: manipulation;
+  scroll-margin-bottom: calc(var(--player-h) + 12px);
+}
+
+.demo-card:active,
+.demo-card.is-pressed {
+  border-color: rgba(156, 29, 50, 0.45);
 }
 
 .demo-card.is-playing {
@@ -599,7 +638,7 @@ textarea {
 
 .player-row {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) auto;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
   gap: 8px;
   align-items: center;
   margin-top: auto;
@@ -607,8 +646,10 @@ textarea {
 
 .player-row input[type="range"] {
   width: 100%;
+  min-height: 44px;
   accent-color: var(--crimson);
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 .card-time {
@@ -622,6 +663,8 @@ textarea {
 .mini-play {
   width: 46px;
   height: 46px;
+  min-width: 44px;
+  min-height: 44px;
   border-radius: 50%;
   border: 0;
   background: var(--espresso);
@@ -629,11 +672,13 @@ textarea {
   cursor: pointer;
   display: grid;
   place-items: center;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .demo-card .play-btn {
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
 }
 
 .demo-card .icon-play {
@@ -654,11 +699,21 @@ textarea {
   color: white;
 }
 
+.play-btn:active,
+.play-btn.is-pressed,
+.mini-play:active:not(:disabled),
+.mini-play.is-pressed:not(:disabled) {
+  background: var(--crimson-deep);
+  color: white;
+  transform: scale(0.96);
+}
+
 .icon-play,
 .icon-pause {
   display: block;
   width: 0;
   height: 0;
+  pointer-events: none;
 }
 
 .icon-play {
@@ -864,10 +919,18 @@ textarea {
   cursor: pointer;
   display: block;
   text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.video-thumb:active,
+.video-thumb.is-pressed {
+  filter: brightness(0.86);
 }
 
 .video-thumb img {
   object-fit: cover;
+  pointer-events: none;
 }
 
 .video-thumb-play {
@@ -884,6 +947,7 @@ textarea {
   display: grid;
   place-items: center;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
 }
 
 button.video-thumb .video-thumb-play::before {
@@ -1393,7 +1457,7 @@ a.video-thumb .video-thumb-play {
   }
 
   .mini-label { display: none; }
-  .mini-play { grid-area: play; width: 40px; height: 40px; }
+  .mini-play { grid-area: play; width: 44px; height: 44px; }
   .mini-demos-link { grid-area: link; }
   .mini-meta { grid-area: meta; }
   .mini-progress-wrap { grid-area: progress; }

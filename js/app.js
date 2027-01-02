@@ -128,6 +128,12 @@
     seeking: false,
   };
 
+  const playback = {
+    wantPlaying: false,
+    token: 0,
+    playInFlight: false,
+  };
+
   const els = {
     featured: document.getElementById("featured-demos"),
     sections: document.getElementById("demo-sections"),
@@ -150,7 +156,10 @@
   const narrationState = {
     player: null,
     playing: false,
+    wantPlaying: false,
+    playInFlight: false,
     current: 0,
+    token: 0,
   };
 
   function languagePill(clip) {
@@ -238,6 +247,52 @@
     navigator.mediaSession.playbackState = playing ? "playing" : "paused";
   }
 
+  function clipShowsPlaying() {
+    const clip = currentClip();
+    if (!clip || audio.ended) return false;
+    return playback.wantPlaying || !audio.paused;
+  }
+
+  function pauseClipAudio() {
+    playback.token += 1;
+    playback.wantPlaying = false;
+    playback.playInFlight = false;
+    audio.pause();
+    if (!narrationState.wantPlaying) setMediaSessionPlayback(false);
+    syncUi();
+  }
+
+  function playClipAudio(clip) {
+    const token = ++playback.token;
+    playback.wantPlaying = true;
+    playback.playInFlight = true;
+    if (clip) setMediaSessionMetadata(displayTitle(clip));
+    syncUi();
+    const attempt = audio.play();
+    if (!attempt || typeof attempt.then !== "function") {
+      playback.playInFlight = false;
+      playback.wantPlaying = !audio.paused;
+      syncUi();
+      return Promise.resolve();
+    }
+    return attempt.then(function () {
+      if (token !== playback.token) return;
+      playback.playInFlight = false;
+      playback.wantPlaying = !audio.paused && !audio.ended;
+      syncUi();
+    }).catch(function (error) {
+      if (token !== playback.token) return;
+      playback.playInFlight = false;
+      if (error && error.name === "AbortError") {
+        syncUi();
+        return;
+      }
+      playback.wantPlaying = false;
+      console.error("Unable to play demo", clip && clip.filename, error);
+      syncUi();
+    });
+  }
+
   function playAdjacentClip(step) {
     if (!state.clips.length) return;
     pauseNarration();
@@ -253,11 +308,7 @@
       state.currentId = next.id;
       audio.src = clipSrc(next);
     }
-    setMediaSessionMetadata(displayTitle(next));
-    audio.play().catch(function (error) {
-      console.error("Unable to play demo", next.filename, error);
-    });
-    syncUi();
+    playClipAudio(next);
   }
 
   function setupMediaSession() {
@@ -268,16 +319,15 @@
         return;
       }
       if (!state.currentId) return;
-      audio.play().catch(function (error) {
-        console.error("Unable to play demo", error);
-      });
+      const clip = currentClip();
+      if (clip) playClipAudio(clip);
     });
     navigator.mediaSession.setActionHandler("pause", function () {
-      if (narrationState.playing) {
+      if (narrationState.wantPlaying || narrationState.playing) {
         pauseNarration();
         return;
       }
-      audio.pause();
+      pauseClipAudio();
     });
     navigator.mediaSession.setActionHandler("previoustrack", function () {
       playAdjacentClip(-1);
@@ -318,7 +368,7 @@
           "</div>" +
         "</div>" +
         '<div class="player-row">' +
-          '<button class="play-btn" type="button" data-play="' + clip.id + '" aria-label="' + escapeHtml(playLabel) + '">' +
+          '<button class="play-btn" type="button" data-play="' + clip.id + '" aria-pressed="false" aria-label="' + escapeHtml(playLabel) + '">' +
             '<span class="icon-play" aria-hidden="true"></span>' +
           "</button>" +
           '<input type="range" min="0" max="1000" value="0" data-seek="' + clip.id + '" aria-label="Seek ' + escapeHtml(title) + '" />' +
@@ -347,7 +397,7 @@
           "</div>" +
         "</div>" +
         '<div class="player-row">' +
-          '<button class="play-btn" type="button" data-narration-play aria-label="Play Melissa narrating Documentary Voiceover (Spanish)">' +
+          '<button class="play-btn" type="button" data-narration-play aria-pressed="false" aria-label="Play Melissa narrating Documentary Voiceover (Spanish)">' +
             '<span class="icon-play" aria-hidden="true"></span>' +
           "</button>" +
           '<input type="range" min="0" max="1000" value="0" data-narration-seek aria-label="Seek documentary narration" />' +
@@ -466,7 +516,7 @@
     const id = button.getAttribute("data-embed");
     const frame = button.parentElement;
     const video = VIDEOS.find(function (item) { return item.id === id; });
-    if (!id || !frame || !video) return;
+    if (!id || !frame || !video || frame.querySelector("iframe")) return;
     frame.innerHTML =
       '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1" title="' +
       escapeHtml(videoLabel(video)) +
@@ -474,15 +524,19 @@
   }
 
   function setPlayIcon(button, playing) {
+    if (!button) return;
+    const next = playing ? "pause" : "play";
+    button.setAttribute("aria-pressed", playing ? "true" : "false");
+    if (button.getAttribute("data-icon") === next) return;
+    button.setAttribute("data-icon", next);
     button.innerHTML = playing
       ? '<span class="icon-pause" aria-hidden="true"></span>'
       : '<span class="icon-play" aria-hidden="true"></span>';
-    button.setAttribute("aria-label", playing ? "Pause" : "Play");
   }
 
   function syncUi() {
     const clip = currentClip();
-    const playing = Boolean(clip) && !audio.paused && !audio.ended;
+    const playing = clipShowsPlaying();
     const duration = clip ? clipDuration(clip) : 0;
     const current = clip ? audio.currentTime || 0 : 0;
     const progress = duration ? Math.round((current / duration) * 1000) : 0;
@@ -492,10 +546,18 @@
       const isCurrent = id === state.currentId;
       card.classList.toggle("is-playing", isCurrent && playing);
       const playBtn = card.querySelector("[data-play]");
-      if (playBtn) setPlayIcon(playBtn, isCurrent && playing);
       const seek = card.querySelector("[data-seek]");
       const time = card.querySelector("[data-time]");
       const cardClip = state.clips.find(function (item) { return item.id === id; });
+      if (playBtn) {
+        setPlayIcon(playBtn, isCurrent && playing);
+        if (cardClip) {
+          playBtn.setAttribute(
+            "aria-label",
+            (isCurrent && playing ? "Pause" : "Play") + " Melissa voicing " + cardClip.original_artist + ", " + displayTitle(cardClip)
+          );
+        }
+      }
       if (seek && !state.seeking) seek.value = isCurrent ? String(progress) : "0";
       if (time && cardClip) {
         const shownDuration = isCurrent ? duration : cardClip.duration_sec;
@@ -507,6 +569,7 @@
     els.miniPlay.disabled = !clip;
     els.miniProgress.disabled = !clip;
     setPlayIcon(els.miniPlay, playing);
+    els.miniPlay.setAttribute("aria-label", playing ? "Pause selected demo" : "Play selected demo");
     if (clip) {
       els.miniTitle.textContent = clip.original_artist;
       els.miniStyle.textContent = 'Melissa voicing · "' + displayTitle(clip) + '"';
@@ -526,14 +589,16 @@
   function setHeroToggle(row, playing) {
     const toggle = row.querySelector(".hero-demo-toggle");
     if (!toggle) return;
+    const next = playing ? "pause" : "play";
+    if (toggle.getAttribute("data-icon") === next) return;
+    toggle.setAttribute("data-icon", next);
     toggle.innerHTML = playing
       ? '<span class="icon-pause" aria-hidden="true"></span>'
       : '<span class="icon-play" aria-hidden="true"></span>';
   }
 
   function syncHeroDemos() {
-    const clip = currentClip();
-    const playing = Boolean(clip) && !audio.paused && !audio.ended;
+    const playing = clipShowsPlaying();
 
     document.querySelectorAll("[data-hero-play]").forEach(function (row) {
       const id = row.getAttribute("data-hero-play");
@@ -549,7 +614,7 @@
 
     const narrationRow = document.querySelector("[data-hero-narration]");
     if (!narrationRow) return;
-    const narrationPlaying = narrationState.playing;
+    const narrationPlaying = narrationState.playing || narrationState.wantPlaying;
     narrationRow.classList.toggle("is-playing", narrationPlaying);
     narrationRow.setAttribute("aria-pressed", narrationPlaying ? "true" : "false");
     narrationRow.setAttribute(
@@ -563,9 +628,10 @@
     syncHeroDemos();
     const card = document.querySelector("[data-narration-card]");
     if (!card) return;
-    card.classList.toggle("is-playing", narrationState.playing);
+    const narrationPlaying = narrationState.playing || narrationState.wantPlaying;
+    card.classList.toggle("is-playing", narrationPlaying);
     const playBtn = card.querySelector("[data-narration-play]");
-    if (playBtn) setPlayIcon(playBtn, narrationState.playing);
+    if (playBtn) setPlayIcon(playBtn, narrationPlaying);
     const seek = card.querySelector("[data-narration-seek]");
     const time = card.querySelector("[data-narration-time]");
     const elapsed = Math.max(0, Math.min(NARRATION.duration, narrationState.current));
@@ -574,11 +640,14 @@
   }
 
   function pauseNarration() {
+    narrationState.token += 1;
+    narrationState.wantPlaying = false;
     narrationState.playing = false;
+    narrationState.playInFlight = false;
     if (narrationState.player) {
       narrationState.player.pause().catch(function () {});
     }
-    if (!state.currentId || audio.paused) setMediaSessionPlayback(false);
+    if (!playback.wantPlaying) setMediaSessionPlayback(false);
     syncNarrationCard();
   }
 
@@ -607,18 +676,26 @@
     });
     player.on("pause", function () {
       narrationState.playing = false;
-      setMediaSessionPlayback(false);
+      if (narrationState.playInFlight && narrationState.wantPlaying) {
+        syncNarrationCard();
+        return;
+      }
+      narrationState.wantPlaying = false;
+      if (!playback.wantPlaying) setMediaSessionPlayback(false);
       syncNarrationCard();
     });
     player.on("play", function () {
       narrationState.playing = true;
-      audio.pause();
+      narrationState.wantPlaying = true;
+      narrationState.playInFlight = false;
+      pauseClipAudio();
       setMediaSessionMetadata("Estela 67: El Monumento a la Migración");
       setMediaSessionPlayback(true);
       syncUi();
     });
     player.on("ended", function () {
       narrationState.playing = false;
+      narrationState.wantPlaying = false;
       syncNarrationCard();
     });
     return player.ready().then(function () {
@@ -627,11 +704,16 @@
   }
 
   function openNarration() {
-    audio.pause();
+    const token = ++narrationState.token;
+    narrationState.wantPlaying = true;
+    narrationState.playInFlight = true;
+    pauseClipAudio();
     els.narrationModal.hidden = false;
     document.body.style.overflow = "hidden";
+    syncUi();
     ensureNarrationPlayer()
       .then(function (player) {
+        if (token !== narrationState.token || !narrationState.wantPlaying) return null;
         return player.getCurrentTime().then(function (seconds) {
           if (seconds < NARRATION.start || seconds >= NARRATION.end) {
             return player.setCurrentTime(NARRATION.start);
@@ -640,12 +722,17 @@
         });
       })
       .then(function () {
+        if (token !== narrationState.token || !narrationState.wantPlaying || !narrationState.player) return null;
         return narrationState.player.play();
       })
       .catch(function (error) {
+        if (token !== narrationState.token) return;
+        narrationState.wantPlaying = false;
+        narrationState.playing = false;
+        narrationState.playInFlight = false;
         console.error("Unable to play narration", error);
+        syncUi();
       });
-    syncUi();
   }
 
   function closeNarration() {
@@ -655,7 +742,7 @@
   }
 
   function toggleNarration() {
-    if (!els.narrationModal.hidden && narrationState.playing) {
+    if (narrationState.wantPlaying || narrationState.playing) {
       pauseNarration();
       return;
     }
@@ -668,26 +755,15 @@
     pauseNarration();
 
     if (state.currentId === id) {
-      if (audio.paused) {
-        setMediaSessionMetadata(displayTitle(clip));
-        audio.play().catch(function (error) {
-          console.error("Unable to play demo", clip.filename, error);
-        });
-      } else {
-        audio.pause();
-      }
-      syncUi();
+      if (playback.wantPlaying || !audio.paused) pauseClipAudio();
+      else playClipAudio(clip);
       return;
     }
 
     audio.pause();
     state.currentId = id;
     audio.src = clipSrc(clip);
-    setMediaSessionMetadata(displayTitle(clip));
-    audio.play().catch(function (error) {
-      console.error("Unable to play demo", clip.filename, error);
-    });
-    syncUi();
+    playClipAudio(clip);
   }
 
   function seekClip(id, ratio) {
@@ -704,13 +780,16 @@
 
   function bindDemoEvents(root) {
     root.addEventListener("click", function (event) {
-      const narrationButton = event.target.closest("[data-narration-play]");
-      if (narrationButton) {
+      if (event.target.closest("input")) return;
+      const narrationCard = event.target.closest("[data-narration-card]");
+      if (narrationCard) {
         toggleNarration();
         return;
       }
-      const button = event.target.closest("[data-play]");
-      if (button) playClip(button.getAttribute("data-play"));
+      const card = event.target.closest(".demo-card");
+      if (!card) return;
+      const id = card.getAttribute("data-clip-id");
+      if (id) playClip(id);
     });
 
     root.addEventListener("input", function (event) {
@@ -783,6 +862,28 @@
     sections.forEach(function (section) {
       if (section) observer.observe(section);
     });
+  }
+
+  function setupPressedState() {
+    function controlFromEvent(event) {
+      return event.target.closest(".hero-demo-row, .demo-card, .play-btn, .mini-play, .video-thumb");
+    }
+
+    function clearPressed() {
+      document.querySelectorAll(".is-pressed").forEach(function (node) {
+        node.classList.remove("is-pressed");
+      });
+    }
+
+    document.addEventListener("pointerdown", function (event) {
+      const control = controlFromEvent(event);
+      if (!control || control.disabled) return;
+      if (event.target.closest("input")) return;
+      control.classList.add("is-pressed");
+    });
+    document.addEventListener("pointerup", clearPressed);
+    document.addEventListener("pointercancel", clearPressed);
+    document.addEventListener("pointerleave", clearPressed);
   }
 
   function setupMiniPlayer() {
@@ -874,16 +975,31 @@
   function setupAudio() {
     audio.addEventListener("timeupdate", syncUi);
     audio.addEventListener("play", function () {
+      playback.wantPlaying = true;
+      playback.playInFlight = false;
       const clip = currentClip();
       if (clip) setMediaSessionMetadata(displayTitle(clip));
       setMediaSessionPlayback(true);
       syncUi();
     });
+    audio.addEventListener("playing", function () {
+      playback.wantPlaying = true;
+      playback.playInFlight = false;
+      setMediaSessionPlayback(true);
+      syncUi();
+    });
     audio.addEventListener("pause", function () {
-      if (!narrationState.playing) setMediaSessionPlayback(false);
+      if (playback.playInFlight) {
+        syncUi();
+        return;
+      }
+      playback.wantPlaying = false;
+      if (!narrationState.wantPlaying) setMediaSessionPlayback(false);
       syncUi();
     });
     audio.addEventListener("ended", function () {
+      playback.wantPlaying = false;
+      playback.playInFlight = false;
       audio.currentTime = 0;
       syncUi();
     });
@@ -927,6 +1043,7 @@
   bindDemoEvents(els.sections);
   setupHeroDemos();
   setupNav();
+  setupPressedState();
   setupMiniPlayer();
   setupFilters();
   setupContactEmail();
